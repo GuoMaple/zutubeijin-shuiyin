@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>批量服装场景生成</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">GPT-Image-2</p>
+          <h1>批量服装场景生成</h1>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-button secondary" id="openSettings" type="button" aria-label="设置" title="设置">
+            <i data-lucide="settings"></i>
+          </button>
+          <button class="text-button danger" id="clearAll" type="button">
+            <i data-lucide="trash-2"></i>
+            清空
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <section class="upload-layout" aria-label="图片上传">
+          <div class="upload-panel">
+            <div class="section-heading">
+              <div>
+                <h2>参考场景</h2>
+                <p id="sceneMeta">未上传</p>
+              </div>
+              <button class="icon-button ghost" id="removeScene" type="button" aria-label="移除参考场景" title="移除">
+                <i data-lucide="x"></i>
+              </button>
+            </div>
+            <label class="dropzone single" id="sceneDropzone" for="sceneInput">
+              <input id="sceneInput" type="file" accept="image/png,image/jpeg,image/webp" />
+              <span class="drop-icon"><i data-lucide="image-plus"></i></span>
+              <span class="drop-title">上传参考场景</span>
+              <img id="scenePreview" alt="" hidden />
+            </label>
+          </div>
+
+          <div class="upload-panel">
+            <div class="section-heading">
+              <div>
+                <h2>服装图片</h2>
+                <p id="batchMeta">0 / 16</p>
+              </div>
+              <button class="icon-button ghost" id="removeBatch" type="button" aria-label="移除服装图片" title="移除">
+                <i data-lucide="x"></i>
+              </button>
+            </div>
+            <label class="dropzone batch" id="batchDropzone" for="batchInput">
+              <input id="batchInput" type="file" accept="image/png,image/jpeg,image/webp" multiple />
+              <span class="drop-icon"><i data-lucide="upload-cloud"></i></span>
+              <span class="drop-title">批量上传服装图</span>
+              <div class="thumb-grid" id="batchGrid"></div>
+            </label>
+          </div>
+        </section>
+
+        <section class="prompt-row">
+          <label for="promptInput">生成指令</label>
+          <textarea id="promptInput" rows="3"></textarea>
+        </section>
+
+        <section class="action-strip" aria-label="生成控制">
+          <div class="progress-wrap">
+            <div class="progress-copy">
+              <span id="progressText">待生成</span>
+              <strong id="progressCount">0 / 0</strong>
+            </div>
+            <div class="progress-track">
+              <div id="progressFill"></div>
+            </div>
+          </div>
+          <label class="model-picker">
+            <span>模型</span>
+            <select id="modelInput" aria-label="选择生成模型">
+              <option value="gpt-image-2.6">标准模型</option>
+              <option value="nano-banana-3">增强备用模型</option>
+            </select>
+          </label>
+          <button class="primary-button" id="generateBtn" type="button">
+            <i data-lucide="sparkles"></i>
+            批量生成
+          </button>
+          <button class="text-button danger" id="cancelBtn" type="button" disabled>
+            取消生成
+          </button>
+        </section>
+
+        <section class="results-section" aria-label="生成结果">
+          <div class="section-heading results-heading">
+            <div>
+              <h2>生成结果</h2>
+              <p id="resultMeta">尚无结果</p>
+            </div>
+            <div class="download-actions">
+              <button class="primary-button watermark-trigger" id="watermarkBtn" type="button" disabled>
+                <i data-lucide="droplets"></i>
+                批量添加水印
+              </button>
+              <button class="text-button secondary" id="downloadSelected" type="button" disabled>
+                <i data-lucide="download"></i>
+                下载勾选
+              </button>
+              <button class="text-button secondary" id="downloadAll" type="button" disabled>
+                <i data-lucide="archive"></i>
+                下载全部
+              </button>
+              <button class="text-button danger" id="deleteSelected" type="button" disabled>删除勾选</button>
+            </div>
+          </div>
+          <div class="result-grid" id="resultGrid"></div>
+        </section>
+
+        <section class="results-section watermark-section" id="watermarkSection" aria-label="水印结果" hidden>
+          <div class="section-heading results-heading">
+            <div>
+              <h2>水印结果</h2>
+              <p id="watermarkMeta">尚无水印结果</p>
+            </div>
+            <div class="download-actions">
+              <button class="text-button secondary" id="downloadWatermarkedSelected" type="button" disabled>
+                <i data-lucide="download"></i>
+                下载勾选(水印版)
+              </button>
+              <button class="text-button secondary" id="downloadWatermarkedAll" type="button" disabled>
+                <i data-lucide="archive"></i>
+                下载全部(水印版)
+              </button>
+            </div>
+          </div>
+          <div class="watermark-progress" id="watermarkProgress" hidden>
+            <div class="progress-track">
+              <div id="watermarkProgressFill"></div>
+            </div>
+          </div>
+          <div class="result-grid" id="watermarkGrid"></div>
+        </section>
+
+        <section class="results-section history-section" id="historySection" aria-label="历史记录" hidden>
+          <div class="section-heading results-heading">
+            <div><h2>历史记录</h2><p id="historyMeta">0 条记录</p></div>
+            <div class="download-actions"><button class="text-button danger" id="deleteHistorySelected" type="button">删除勾选</button><button class="text-button danger" id="clearHistory" type="button">清空历史</button></div>
+          </div>
+          <div class="result-grid history-grid" id="historyGrid"></div>
+          <div class="history-tabs" role="tablist" aria-label="历史记录类型">
+            <button class="history-tab active" data-history-tab="scene" type="button" role="tab">换场景的</button><button class="history-tab" data-history-tab="watermark" type="button" role="tab">加水印的</button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog class="settings-dialog" id="settingsDialog">
+      <form method="dialog" class="settings-form" id="settingsForm">
+        <div class="dialog-header">
+          <div>
+            <p class="eyebrow">API 设置</p>
+            <h2>生成参数</h2>
+          </div>
+          <button class="icon-button ghost" id="closeSettings" value="cancel" type="submit" aria-label="关闭" title="关闭">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+
+        <label class="field">
+          <span>API Key</span>
+          <input id="apiKeyInput" type="password" autocomplete="off" placeholder="sk-..." />
+        </label>
+
+        <div class="field-grid">
+          <label class="field">
+            <span>图片质量</span>
+            <select id="qualityInput">
+              <option value="low">low - 低</option>
+              <option value="auto">auto - 自动</option>
+              <option value="medium">medium - 中</option>
+              <option value="high">high - 高</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>比例 / 尺寸</span>
+            <select id="sizeInput">
+              <option value="1024x1024">1:1 - 1024x1024</option>
+              <option value="auto">auto - 自动</option>
+              <option value="1536x1024">3:2 - 1536x1024</option>
+              <option value="1024x1536">2:3 - 1024x1536</option>
+              <option value="2048x2048">1:1 - 2048x2048</option>
+              <option value="2048x1152">16:9 - 2048x1152</option>
+              <option value="3840x2160">16:9 - 3840x2160</option>
+              <option value="2160x3840">9:16 - 2160x3840</option>
+            </select>
+          </label>
+        </div>
+
+        <menu class="dialog-actions">
+          <button class="text-button secondary" id="resetSettings" type="button">
+            <i data-lucide="rotate-ccw"></i>
+            重置
+          </button>
+          <button class="primary-button" id="saveSettings" value="default" type="submit">
+            <i data-lucide="check"></i>
+            保存
+          </button>
+        </menu>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
