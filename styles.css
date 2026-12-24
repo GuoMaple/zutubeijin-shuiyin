@@ -370,6 +370,15 @@ h2 {
   padding: 0;
 }
 
+#openSettings {
+  width: auto;
+  padding: 0 12px;
+}
+
+.button-fallback-text {
+  display: inline-block;
+}
+
 .icon-button.ghost {
   background: transparent;
   color: var(--muted);
