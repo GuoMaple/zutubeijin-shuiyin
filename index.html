@@ -149,12 +149,16 @@
 
         <section class="results-section history-section" id="historySection" aria-label="历史记录" hidden>
           <div class="section-heading results-heading">
-            <div><h2>历史记录</h2><p id="historyMeta">0 条记录</p></div>
-            <div class="download-actions"><button class="text-button danger" id="deleteHistorySelected" type="button">删除勾选</button><button class="text-button danger" id="clearHistory" type="button">清空历史</button></div>
+            <div class="history-title"><div><h2>历史记录</h2><p id="historyMeta">0 条记录</p></div><div class="history-tabs" role="tablist" aria-label="历史记录类型">
+              <button class="history-tab active" data-history-tab="scene" type="button" role="tab">换场景的</button><button class="history-tab" data-history-tab="watermark" type="button" role="tab">加水印的</button>
+            </div></div>
           </div>
           <div class="result-grid history-grid" id="historyGrid"></div>
-          <div class="history-tabs" role="tablist" aria-label="历史记录类型">
-            <button class="history-tab active" data-history-tab="scene" type="button" role="tab">换场景的</button><button class="history-tab" data-history-tab="watermark" type="button" role="tab">加水印的</button>
+          <div class="history-bottom-actions">
+            <div class="download-actions">
+              <button class="text-button danger" id="deleteHistorySelected" type="button">删除勾选</button>
+              <button class="text-button danger" id="clearHistory" type="button">清空历史</button>
+            </div>
           </div>
         </section>
       </main>

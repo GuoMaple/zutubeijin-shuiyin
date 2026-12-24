@@ -607,6 +607,22 @@ h2 {
   overflow: hidden;
 }
 
+.history-title {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.history-title .history-tabs {
+  margin-top: 0;
+}
+
+.history-bottom-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+
 .history-tab {
   min-height: 36px;
   padding: 0 18px;
