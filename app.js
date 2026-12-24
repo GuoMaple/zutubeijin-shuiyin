@@ -703,11 +703,8 @@ async function watermarkOne(item, wmImg) {
 
   ctx.drawImage(baseImg, 0, 0);
 
-  const wmWidth = canvas.width * WATERMARK_RATIO;
-  const wmHeight = wmWidth * (wmImg.naturalHeight / wmImg.naturalWidth);
-  const x = (canvas.width - wmWidth) / 2;
-  const y = (canvas.height - wmHeight) / 2;
-  ctx.drawImage(wmImg, x, y, wmWidth, wmHeight);
+  // 水印自适应铺满生成图片，与输出画布保持完全相同的尺寸。
+  ctx.drawImage(wmImg, 0, 0, canvas.width, canvas.height);
 
   // Force a readback so cross-origin contamination is reported here with a clear error.
   try {
