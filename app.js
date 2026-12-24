@@ -84,8 +84,6 @@ const el = {
   resetSettings: document.querySelector('#resetSettings'),
   apiKeyInput: document.querySelector('#apiKeyInput'),
   modelInput: document.querySelector('#modelInput'),
-  qualityInput: document.querySelector('#qualityInput'),
-  sizeInput: document.querySelector('#sizeInput'),
   toast: document.querySelector('#toast')
 };
 
@@ -322,11 +320,11 @@ async function generateOne(clothingFile, sceneFile) {
     replyType: 'json'
   };
   if (model === 'gpt-image-2.6') {
-    body.aspectRatio = normalizeSize(state.settings.size);
-    body.quality = normalizeQuality(state.settings.quality);
+    body.aspectRatio = '1024x1024';
+    body.quality = 'auto';
   } else {
-    body.aspectRatio = aspectRatioForSize(state.settings.size);
-    body.imageSize = imageSizeForSize(state.settings.size);
+    body.aspectRatio = '1:1';
+    body.imageSize = '1K';
   }
 
   const controller = new AbortController();
@@ -900,18 +898,14 @@ function fillSettingsForm() {
   el.apiKeyInput.value = state.settings.apiKey;
   state.settings.model = normalizeModel(state.settings.model);
   el.modelInput.value = state.settings.model;
-  state.settings.quality = normalizeQuality(state.settings.quality);
-  state.settings.size = normalizeSize(state.settings.size);
-  el.qualityInput.value = state.settings.quality;
-  el.sizeInput.value = state.settings.size;
 }
 
 function readSettingsForm() {
   state.settings = {
     apiKey: el.apiKeyInput.value.trim(),
     model: normalizeModel(el.modelInput.value),
-    quality: normalizeQuality(el.qualityInput.value),
-    size: normalizeSize(el.sizeInput.value)
+    quality: 'auto',
+    size: '1024x1024'
   };
 }
 
